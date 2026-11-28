@@ -8,52 +8,68 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css">
 <style>
-  .rat {
-    display: inline-block;
-    width: 64px;
-    height: 34px;
-    margin-right: 8px;
-    vertical-align: middle;
-    animation: rat-hop 2.4s ease-in-out infinite;
+  .manhole {
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 72px;
+    height: 43px;
+    margin-left: -36px;
+    z-index: 5;
+    pointer-events: none;
+    overflow: visible;
   }
-  @keyframes rat-hop {
-    0%   { transform: translateY(6px) rotate(-4deg); }
-    25%  { transform: translateY(-8px) rotate(4deg); }
-    50%  { transform: translateY(6px) rotate(-4deg); }
-    75%  { transform: translateY(-8px) rotate(4deg); }
-    100% { transform: translateY(6px) rotate(-4deg); }
+  .ratpop {
+    animation: rat-peek 5s ease-in-out infinite;
+  }
+  @keyframes rat-peek {
+    0%, 14%   { transform: translateY(36px); }
+    28%       { transform: translateY(0); }
+    36%       { transform: translateY(1px) rotate(-2deg); }
+    44%       { transform: translateY(0) rotate(2deg); }
+    54%       { transform: translateY(0); }
+    68%, 100% { transform: translateY(36px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rat { animation: none; }
+    .ratpop { animation: none; }
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <svg class="rat" viewBox="0 0 120 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="ratFur" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9a8f85"/>
-          <stop offset="1" stop-color="#4c443e"/>
-        </linearGradient>
-      </defs>
-      <path d="M22 42 C8 44 4 28 12 20 C18 14 10 8 2 10" fill="none" stroke="#c99f9b" stroke-width="2.6" stroke-linecap="round"/>
-      <ellipse cx="42" cy="52" rx="7" ry="3" fill="#d9a7a3"/>
-      <ellipse cx="88" cy="52" rx="7" ry="3" fill="#d9a7a3"/>
-      <path d="M20 42 C18 26 36 18 58 20 C78 21 90 26 98 32 L110 36 C113 38 111 41 107 42 L97 45 C86 52 40 54 20 42 Z" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
-      <ellipse cx="85" cy="25" rx="7" ry="8" fill="#d9a7a3" stroke="#5a4f48" stroke-width="1"/>
-      <circle cx="98" cy="33" r="2.4" fill="#111"/>
-      <circle cx="98.8" cy="32.2" r="0.8" fill="#fff"/>
-      <circle cx="111" cy="37" r="2.6" fill="#e58f94"/>
-      <g stroke="#e8e2dc" stroke-width="0.8" stroke-linecap="round">
-        <line x1="106" y1="39" x2="119" y2="34"/>
-        <line x1="106" y1="40" x2="119" y2="40"/>
-        <line x1="105" y1="42" x2="118" y2="46"/>
+  <div class="brand"><b>RODENT</b> ATLAS <span>Don't just map the rats. Decode the city.</span></div>
+  <svg class="manhole" viewBox="0 0 100 60" aria-hidden="true">
+    <defs>
+      <clipPath id="aboveHole"><rect x="0" y="0" width="100" height="46"/></clipPath>
+      <linearGradient id="ratFur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9d9187"/>
+        <stop offset="1" stop-color="#4f4640"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="50" cy="46" rx="36" ry="9" fill="#050505" stroke="#7b7f87" stroke-width="3"/>
+    <g clip-path="url(#aboveHole)">
+      <g class="ratpop">
+        <ellipse cx="44" cy="46" rx="17" ry="15" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
+        <ellipse cx="56" cy="31" rx="13" ry="10" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
+        <path d="M65 26 L78 33 L66 38 Z" fill="#8a7e74" stroke="#3a332e" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="77.5" cy="33" r="2.6" fill="#e58f94"/>
+        <circle cx="49" cy="22" r="6.5" fill="#6d625a" stroke="#3a332e" stroke-width="1"/>
+        <circle cx="49" cy="22" r="4" fill="#d9a7a3"/>
+        <circle cx="59" cy="21" r="5.5" fill="#6d625a" stroke="#3a332e" stroke-width="1"/>
+        <circle cx="59" cy="21" r="3.2" fill="#d9a7a3"/>
+        <circle cx="63" cy="29" r="2.1" fill="#0b0b0b"/>
+        <circle cx="63.7" cy="28.3" r="0.7" fill="#fff"/>
+        <g stroke="#ece6e0" stroke-width="0.8" stroke-linecap="round">
+          <line x1="72" y1="34" x2="86" y2="29"/>
+          <line x1="72" y1="35" x2="87" y2="35"/>
+          <line x1="71" y1="37" x2="85" y2="42"/>
+        </g>
+        <ellipse cx="62" cy="44" rx="4" ry="2.3" fill="#d9a7a3"/>
+        <ellipse cx="70" cy="44" rx="4" ry="2.3" fill="#d9a7a3"/>
       </g>
-    </svg>
-    <b>RODENT</b> ATLAS <span>Don't just map the rats. Decode the city.</span>
-  </div>
+    </g>
+    <path d="M14 46 A36 9 0 0 0 86 46" fill="none" stroke="#7b7f87" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
   <button id="toggle" type="button">Filters</button>
 </header>
 <div id="map"></div>
