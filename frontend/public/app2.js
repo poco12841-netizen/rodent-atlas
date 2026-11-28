@@ -1,6 +1,10 @@
+let DATE_DEFAULTS = { lo: "", hi: "" };
+
 function makeTest() {
   const type = +$("type").value;
-  const fromV = $("from").value, toV = $("to").value;
+  // the pre-filled first/last dates mean "no date filter"
+  const fromV = $("from").value === DATE_DEFAULTS.lo ? "" : $("from").value;
+  const toV = $("to").value === DATE_DEFAULTS.hi ? "" : $("to").value;
   const t0 = fromV ? Date.parse(fromV + "T00:00:00Z") / 1000 : null;
   const t1 = toV ? Date.parse(toV + "T00:00:00Z") / 1000 + 86400 : null;
   return (c, k) => {
@@ -234,37 +238,29 @@ function labelDateBoxes() {
   });
 }
 
-async function init() {
-  makeMap();
-  labelDateBoxes();
-  $("toggle").addEventListener("click", () => {
-    $("panel").classList.toggle("hidden");
-    setTimeout(() => map.resize(), 50);
+// Pre-fills the date boxes with the first and last date in the data,
+// so they show real dates right away.
+function setDateDefaults(list) {
+  let lo = "", hi = "";
+  list.forEach(x => {
+    if (!(x.kept > 0)) return;
+    [x.first_date, x.last_date].forEach(d => {
+      const v = d ? String(d).slice(0, 10) : "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      const y = +v.slice(0, 4);
+      if (y < 1990 || y > 2100) return;
+      if (!lo || v < lo) lo = v;
+      if (!hi || v > hi) hi = v;
+    });
   });
-  $("type").addEventListener("change", apply);
-  $("from").addEventListener("change", apply);
-  $("to").addEventListener("change", apply);
-  $("csv").addEventListener("click", downloadCSV);
-  let summary;
-  try {
-    summary = await loadSummary();
-  } catch (e) {
-    setStatus("Could not load data: " + e.message, true);
-    return;
-  }
-  const list = summary.cities || [];
-  list.filter(x => x.kept > 0).forEach(x => {
-    cities.push({ id: x.city, expected: x.kept, loaded: false, loading: false });
-  });
-  buildChips(cities);
-  buildCoverage(list);
-  fillDateSelects(list);
-  $("shown").textContent = "-";
-  if (!cities.length) { setStatus("No city data found.", true); return; }
-  setStatus("Data updated " + String(summary.run_at || "").slice(0, 16).replace("T", " ") + " UTC. Loading the smallest city first...");
-  const smallest = cities.slice().sort((a, b) => a.expected - b.expected)[0];
-  toggleCity(smallest, smallest.chip);
+  if (!lo || !hi) return;
+  DATE_DEFAULTS = { lo: lo, hi: hi };
+  const f = $("from"), t = $("to");
+  if (f && f.tagName === "INPUT") { f.min = lo; f.max = hi; f.value = lo; }
+  if (t && t.tagName === "INPUT") { t.min = lo; t.max = hi; t.value = hi; }
 }
 
-init();
-// END OF PART 2
+// Keeps the record card narrower than the map, so it is never cut off.
+function fitPopupWidth() {
+  const m = $("map");
+  const w = Math.max(120, Math.min
