@@ -89,6 +89,8 @@ function downloadCSV() {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+let LOAD_TIMEOUT_MS = 120000;
+
 async function toggleCity(c, el) {
   if (selected.has(c.id)) {
     selected.delete(c.id);
@@ -97,20 +99,34 @@ async function toggleCity(c, el) {
     apply();
     return;
   }
-  if (c.loading) return;
+  if (c.loading) {
+    setStatus("Still loading " + prettyName(c.id) + ", please wait...");
+    return;
+  }
   let firstLoad = false;
   if (!c.loaded) {
     c.loading = true;
     el.classList.add("loading");
     setStatus("Loading " + prettyName(c.id) + " (" + fmtN(c.expected) + " records)...");
+    // let the browser paint the message before the heavy work starts
+    await new Promise(r => setTimeout(r, 60));
+    let timer = null;
     try {
-      await loadCity(c);
+      await Promise.race([
+        loadCity(c),
+        new Promise((_, rej) => {
+          timer = setTimeout(() => rej(new Error("it took too long (over " + Math.round(LOAD_TIMEOUT_MS / 1000) + " seconds)")), LOAD_TIMEOUT_MS);
+        })
+      ]);
     } catch (e) {
+      clearTimeout(timer);
       c.loading = false;
+      c.loaded = false;
       el.classList.remove("loading");
       setStatus("Could not load " + prettyName(c.id) + ": " + e.message, true);
       return;
     }
+    clearTimeout(timer);
     c.loading = false;
     el.classList.remove("loading");
     firstLoad = true;
@@ -198,8 +214,29 @@ function fillDateSelects(list) {
   fillYearSelect($("to"), minY, maxY, "To: any year", "-12-31");
 }
 
+// Adds "From" / "To" labels above the two date boxes and makes their text readable.
+function labelDateBoxes() {
+  [["from", "From"], ["to", "To"]].forEach(p => {
+    const el = $(p[0]);
+    if (!el || el.dataset.labeled) return;
+    el.dataset.labeled = "1";
+    el.style.colorScheme = "dark";
+    el.style.width = "100%";
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "flex:1;min-width:0";
+    const lab = document.createElement("label");
+    lab.htmlFor = p[0];
+    lab.textContent = p[1];
+    lab.style.cssText = "display:block;font-size:12px;opacity:0.75;margin:0 0 4px";
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(lab);
+    wrap.appendChild(el);
+  });
+}
+
 async function init() {
   makeMap();
+  labelDateBoxes();
   $("toggle").addEventListener("click", () => {
     $("panel").classList.toggle("hidden");
     setTimeout(() => map.resize(), 50);
@@ -231,4 +268,3 @@ async function init() {
 
 init();
 // END OF PART 2
-
