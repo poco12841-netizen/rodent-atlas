@@ -263,4 +263,78 @@ function setDateDefaults(list) {
 // Keeps the record card narrower than the map, so it is never cut off.
 function fitPopupWidth() {
   const m = $("map");
-  const w = Math.max(120, Math.min
+  const w = Math.max(120, Math.min(240, (m && m.clientWidth ? m.clientWidth : 240) - 28));
+  let st = document.getElementById("popfit");
+  if (!st) {
+    st = document.createElement("style");
+    st.id = "popfit";
+    document.head.appendChild(st);
+  }
+  st.textContent = ".maplibregl-popup{max-width:" + w + "px !important}.maplibregl-popup-content{overflow-wrap:anywhere}";
+}
+
+function loadScript(url) {
+  return new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = url;
+    s.onload = ok;
+    s.onerror = () => no(new Error("blocked " + url));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureMapLib() {
+  if (typeof maplibregl !== "undefined") return true;
+  const urls = [
+    "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"
+  ];
+  for (const u of urls) {
+    try { await loadScript(u); } catch (e) { continue; }
+    if (typeof maplibregl !== "undefined") return true;
+  }
+  return false;
+}
+
+async function init() {
+  try { labelDateBoxes(); } catch (e) {}
+  try { fitPopupWidth(); } catch (e) {}
+  const libOk = await ensureMapLib();
+  if (!libOk) {
+    setStatus("Map library could not load (turn VPN off or try another network).", true);
+  } else {
+    try { makeMap(); } catch (e) { setStatus("Map error: " + e.message, true); }
+  }
+  window.addEventListener("resize", fitPopupWidth);
+  $("toggle").addEventListener("click", () => {
+    $("panel").classList.toggle("hidden");
+    setTimeout(() => { if (map) map.resize(); fitPopupWidth(); }, 80);
+  });
+  $("type").addEventListener("change", apply);
+  $("from").addEventListener("change", apply);
+  $("to").addEventListener("change", apply);
+  $("csv").addEventListener("click", downloadCSV);
+  let summary;
+  try {
+    summary = await loadSummary();
+  } catch (e) {
+    setStatus("Could not load data: " + e.message, true);
+    return;
+  }
+  const list = summary.cities || [];
+  list.filter(x => x.kept > 0).forEach(x => {
+    cities.push({ id: x.city, expected: x.kept, loaded: false, loading: false });
+  });
+  buildChips(cities);
+  buildCoverage(list);
+  fillDateSelects(list);
+  setDateDefaults(list);
+  $("shown").textContent = "-";
+  if (!cities.length) { setStatus("No city data found.", true); return; }
+  setStatus("Data updated " + String(summary.run_at || "").slice(0, 16).replace("T", " ") + " UTC. Loading the smallest city first...");
+  const smallest = cities.slice().sort((a, b) => a.expected - b.expected)[0];
+  toggleCity(smallest, smallest.chip);
+}
+
+init();
+// END OF PART 2
