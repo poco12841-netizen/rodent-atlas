@@ -32,8 +32,9 @@ def socrata_into(c, domain, ds, label_pats, needle):
     dates = [n for n, t in cols if t in DATE_T]
     date_c = pick(dates, [r"creat", r"open", r"request", r"submit",
                           r"receiv", r"date", r"time", r".*"])
-    lat_c = pick(names, [r"^latitude$", r"^lat$"])
-    lon_c = pick(names, [r"^longitude$", r"^long$", r"^lng$", r"^lon$"])
+    lat_c = pick(names, [r"^latitude$", r"^lat$", r"_lat$", r"_latitude$"])
+    lon_c = pick(names, [r"^longitude$", r"^long$", r"^lng$", r"^lon$",
+                         r"_long$", r"_lon$", r"_lng$", r"_longitude$"])
     pt_c = next((n for n, t in cols if t in ("point", "location")), None)
     id_c = pick(names, [r"^(unique_key|sr_number|service_request_id|service_request_number|ticket_id|case_id|request_id|objectid|id)$",
                         r"request.*id", r"request.*number", r"_id$"])
@@ -118,6 +119,15 @@ def buffalo():
     return c
 
 
+def austin():
+    # Austin 311 (one dataset, 2014 on). Not verified yet: if there is no
+    # rodent request type, the city will simply have 0 records and be hidden.
+    c = Collector("austin", "")
+    socrata_into(c, "data.austintexas.gov", "xwdj-i9he",
+                 [r"sr_type_desc", r"^sr_type$", r"request_type"], "RODENT")
+    return c
+
+
 def boston():
     # Boston 311 is published on CKAN as one table per year, plus a new
     # system that started in Nov 2026 with different column names.
@@ -187,6 +197,7 @@ TASKS = [
     ("evanston", evanston),
     ("hartford", hartford),
     ("buffalo", buffalo),
+    ("austin", austin),
 ]
 
 summary = []
