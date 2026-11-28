@@ -1,5 +1,6 @@
+import re
 from common import *
-from socrata import socrata
+from socrata import socrata, DATE_T
 from other_sources import arcgis, detroit, dc, baltimore, pittsburgh
 
 
@@ -14,6 +15,71 @@ def prince_georges():
         raise Exception("no type column found")
     where = f"{col} in ('Rodents','Infestation of Bugs and/or Rodents')"
     return socrata("prince-georges-county", domain, ds, where, col)
+
+
+def socrata_into(c, domain, ds, label_pats, needle):
+    # Reads one Socrata dataset into an EXISTING collector (so several
+    # datasets of the same city can be merged and de-duplicated).
+    c.source = f"{domain}/{ds}"
+    meta = get(f"https://{domain}/api/views/{ds}.json")
+    cols = [(x["fieldName"], x.get("dataTypeName", ""))
+            for x in meta["columns"] if not x["fieldName"].startswith(":")]
+    names = [n for n, _ in cols]
+    type_cols = [n for n in names if any(re.search(p, n) for p in label_pats)]
+    if not type_cols:
+        raise Exception("no request-type column found")
+    where = " OR ".join(f"upper({n}) like '%{needle}%'" for n in type_cols)
+    dates = [n for n, t in cols if t in DATE_T]
+    date_c = pick(dates, [r"creat", r"open", r"request", r"submit",
+                          r"receiv", r"date", r"time", r".*"])
+    lat_c = pick(names, [r"^latitude$", r"^lat$"])
+    lon_c = pick(names, [r"^longitude$", r"^long$", r"^lng$", r"^lon$"])
+    pt_c = next((n for n, t in cols if t in ("point", "location")), None)
+    id_c = pick(names, [r"^(unique_key|sr_number|service_request_id|service_request_number|ticket_id|case_id|request_id|objectid|id)$",
+                        r"request.*id", r"request.*number", r"_id$"])
+    st_c = pick(names, [r"^status$", r"status"])
+    cat_c = type_cols[0]
+    print(f"   {ds}: type={cat_c} id={id_c} date={date_c} lat={lat_c} lon={lon_c} point={pt_c} status={st_c}")
+    sel = [x for x in dict.fromkeys([id_c, date_c, lat_c, lon_c, pt_c, st_c, cat_c]) if x]
+    url = f"https://{domain}/resource/{ds}.json"
+    off = 0
+    while True:
+        page = get(url, {"$select": ",".join(sel), "$where": where,
+                         "$order": ":id", "$limit": 50000, "$offset": off})
+        for r in page:
+            lat, lon = r.get(lat_c), r.get(lon_c)
+            p = r.get(pt_c) if pt_c else None
+            if (lat in (None, "") or lon in (None, "")) and isinstance(p, dict):
+                if "latitude" in p:
+                    lat, lon = p.get("latitude"), p.get("longitude")
+                elif "coordinates" in p:
+                    lon, lat = p["coordinates"][0], p["coordinates"][1]
+            c.add(r.get(id_c), r.get(cat_c), "", r.get(date_c),
+                  r.get(st_c), lat, lon)
+        if len(page) < 50000:
+            break
+        off += 50000
+    return c
+
+
+def dallas():
+    # Dallas 311 is split into one dataset per period. Only the older ones
+    # contain rodent requests, so the data ends around 2019.
+    c = Collector("dallas", "")
+    domain = "www.dallasopendata.com"
+    datasets = ["chqn-8pms", "ck87-itnp", "5rf5-zfyb", "shgm-yzbp",
+                "mkg8-nbs6", "m36q-vtbr", "4n3h-rfqm"]
+    ok = 0
+    for ds in datasets:
+        try:
+            socrata_into(c, domain, ds,
+                         [r"service_request_type", r"^type$", r"request_type"], "RODENT")
+            ok += 1
+        except Exception as e:
+            print(f"   WARNING: Dallas dataset {ds} failed: {e}")
+    if ok == 0:
+        raise Exception("no Dallas dataset could be read")
+    return c
 
 
 def evanston():
@@ -107,6 +173,7 @@ TASKS = [
     ("baltimore", baltimore),
     ("pittsburgh", pittsburgh),
     ("prince-georges-county", prince_georges),
+    ("dallas", dallas),
     ("evanston", evanston),
     ("hartford", hartford),
 ]
