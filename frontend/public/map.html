@@ -7,10 +7,53 @@
 <meta name="description" content="Interactive map of official rodent-related 311 reports from US cities.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css">
+<style>
+  .rat {
+    display: inline-block;
+    width: 64px;
+    height: 34px;
+    margin-right: 8px;
+    vertical-align: middle;
+    animation: rat-hop 2.4s ease-in-out infinite;
+  }
+  @keyframes rat-hop {
+    0%   { transform: translateY(6px) rotate(-4deg); }
+    25%  { transform: translateY(-8px) rotate(4deg); }
+    50%  { transform: translateY(6px) rotate(-4deg); }
+    75%  { transform: translateY(-8px) rotate(4deg); }
+    100% { transform: translateY(6px) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rat { animation: none; }
+  }
+</style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>RODENT</b> ATLAS <span>Don't just map the rats. Decode the city.</span></div>
+  <div class="brand">
+    <svg class="rat" viewBox="0 0 120 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="ratFur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9a8f85"/>
+          <stop offset="1" stop-color="#4c443e"/>
+        </linearGradient>
+      </defs>
+      <path d="M22 42 C8 44 4 28 12 20 C18 14 10 8 2 10" fill="none" stroke="#c99f9b" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="42" cy="52" rx="7" ry="3" fill="#d9a7a3"/>
+      <ellipse cx="88" cy="52" rx="7" ry="3" fill="#d9a7a3"/>
+      <path d="M20 42 C18 26 36 18 58 20 C78 21 90 26 98 32 L110 36 C113 38 111 41 107 42 L97 45 C86 52 40 54 20 42 Z" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
+      <ellipse cx="85" cy="25" rx="7" ry="8" fill="#d9a7a3" stroke="#5a4f48" stroke-width="1"/>
+      <circle cx="98" cy="33" r="2.4" fill="#111"/>
+      <circle cx="98.8" cy="32.2" r="0.8" fill="#fff"/>
+      <circle cx="111" cy="37" r="2.6" fill="#e58f94"/>
+      <g stroke="#e8e2dc" stroke-width="0.8" stroke-linecap="round">
+        <line x1="106" y1="39" x2="119" y2="34"/>
+        <line x1="106" y1="40" x2="119" y2="40"/>
+        <line x1="105" y1="42" x2="118" y2="46"/>
+      </g>
+    </svg>
+    <b>RODENT</b> ATLAS <span>Don't just map the rats. Decode the city.</span>
+  </div>
   <button id="toggle" type="button">Filters</button>
 </header>
 <div id="map"></div>
