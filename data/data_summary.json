@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-28T15:40:54+00:00",
+  "run_at": "2026-11-28T23:14:37+00:00",
   "version": "fetch-v1",
   "cities": [
     {
@@ -17,13 +17,13 @@
     },
     {
       "city": "chicago",
-      "fetched": 392748,
+      "fetched": 392770,
       "no_coords": 405,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 392343,
+      "kept": 392365,
       "first_date": "2019-02-25T16:07:15",
-      "last_date": "2026-11-28T08:49:44",
+      "last_date": "2026-11-28T16:01:18",
       "sources": [
         "data.cityofchicago.org/v6vf-nfxy"
       ]
@@ -108,13 +108,13 @@
     },
     {
       "city": "boston",
-      "fetched": 20360,
+      "fetched": 20373,
       "no_coords": 23,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 20337,
+      "kept": 20350,
       "first_date": "2023-01-01 08:25:00",
-      "last_date": "2026-11-27T10:48:40",
+      "last_date": "2026-11-28T09:13:20",
       "sources": [
         "data.boston.gov/1a0b420d-99f1-4887-9851-990b2a5a6e17",
         "data.boston.gov/254adca6-64ab-4c5c-9fc0-a6da622be185",
@@ -138,13 +138,13 @@
     },
     {
       "city": "washington-dc",
-      "fetched": 71234,
+      "fetched": 71244,
       "no_coords": 0,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 71234,
+      "kept": 71244,
       "first_date": "2023-01-01T06:45:04",
-      "last_date": "2026-11-28T15:41:04",
+      "last_date": "2026-11-28T22:53:53",
       "sources": [
         "maps2.dcgis.dc.gov ServiceRequests layer 15",
         "maps2.dcgis.dc.gov ServiceRequests layer 16",
@@ -193,6 +193,100 @@
       "last_date": "2016-08-13T14:23:00",
       "sources": [
         "data.princegeorgescountymd.gov/y8p6-7ur2"
+      ]
+    },
+    {
+      "city": "dallas",
+      "fetched": 1420,
+      "no_coords": 836,
+      "bad_coords": 0,
+      "duplicates": 0,
+      "kept": 584,
+      "first_date": "2013-10-11T10:26:21",
+      "last_date": "2018-09-26T21:42:15",
+      "sources": [
+        "www.dallasopendata.com/4n3h-rfqm",
+        "www.dallasopendata.com/5rf5-zfyb",
+        "www.dallasopendata.com/chqn-8pms",
+        "www.dallasopendata.com/ck87-itnp",
+        "www.dallasopendata.com/m36q-vtbr",
+        "www.dallasopendata.com/mkg8-nbs6",
+        "www.dallasopendata.com/shgm-yzbp"
+      ]
+    },
+    {
+      "city": "evanston",
+      "fetched": 8625,
+      "no_coords": 0,
+      "bad_coords": 2,
+      "duplicates": 0,
+      "kept": 8623,
+      "first_date": "2014-01-09T16:47:00",
+      "last_date": "2022-02-22T19:42:00",
+      "sources": [
+        "services3.arcgis.com 311_Service_Requests_(2013_to_2022)"
+      ]
+    },
+    {
+      "city": "hartford",
+      "fetched": 2070,
+      "no_coords": 35,
+      "bad_coords": 0,
+      "duplicates": 0,
+      "kept": 2035,
+      "first_date": null,
+      "last_date": null,
+      "sources": [
+        "Hartford Service Requests layer 0 (Service Request 20150701 to 20151231)",
+        "Hartford Service Requests layer 1 (Service Request 20160101 to 20161231)",
+        "Hartford Service Requests layer 10 (Service Request 20240101 to 20241231)",
+        "Hartford Service Requests layer 11 (Service Request 20250101 to 20251231)",
+        "Hartford Service Requests layer 2 (Service Request 20170101 to 20171231)",
+        "Hartford Service Requests layer 3 (Service Request 20180101 to 20181231)",
+        "Hartford Service Requests layer 4 (Service Request 20190101 to 20191231)",
+        "Hartford Service Requests layer 5 (Service Request 20200101 to 20201231)",
+        "Hartford Service Requests layer 6 (Service Request 20210101 to 20211231)",
+        "Hartford Service Requests layer 7 (Service Request 20220101 to 20221231)",
+        "Hartford Service Requests layer 8 (Service Request 20230101 to 20231231)",
+        "Hartford Service Requests layer 9 (Service Request Current Year)",
+        "Hartford Service_Requests_2015_to_Current"
+      ]
+    },
+    {
+      "city": "buffalo",
+      "fetched": 4970,
+      "no_coords": 9,
+      "bad_coords": 191,
+      "duplicates": 0,
+      "kept": 4770,
+      "first_date": "2024-06-03T12:44:00",
+      "last_date": "2026-11-27T19:34:00",
+      "sources": [
+        "data.buffalony.gov/3tj7-3tdz"
+      ]
+    },
+    {
+      "city": "austin",
+      "fetched": 0,
+      "no_coords": 0,
+      "bad_coords": 0,
+      "duplicates": 0,
+      "kept": 0,
+      "first_date": null,
+      "last_date": null,
+      "sources": []
+    },
+    {
+      "city": "norfolk",
+      "fetched": 2012,
+      "no_coords": 27,
+      "bad_coords": 0,
+      "duplicates": 0,
+      "kept": 1985,
+      "first_date": "2019-10-02T12:01:39",
+      "last_date": "2026-11-24T12:21:19",
+      "sources": [
+        "data.norfolk.gov/nbyu-xjez (addresses geocoded by US Census)"
       ]
     }
   ]
