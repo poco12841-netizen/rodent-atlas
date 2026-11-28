@@ -108,6 +108,16 @@ def hartford():
     return c
 
 
+def buffalo():
+    # Buffalo: only the newer dataset (May 2024 on) has real coordinates.
+    # The old one (2008-2024) has placeholder coordinates, so it is skipped
+    # until its addresses can be geocoded. No coordinates are invented.
+    c = Collector("buffalo", "")
+    socrata_into(c, "data.buffalony.gov", "3tj7-3tdz",
+                 [r"^type$", r"request_type", r"service_request_type"], "RODENT")
+    return c
+
+
 def boston():
     # Boston 311 is published on CKAN as one table per year, plus a new
     # system that started in Nov 2026 with different column names.
@@ -176,6 +186,7 @@ TASKS = [
     ("dallas", dallas),
     ("evanston", evanston),
     ("hartford", hartford),
+    ("buffalo", buffalo),
 ]
 
 summary = []
