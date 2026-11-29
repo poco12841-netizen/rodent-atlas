@@ -19,13 +19,31 @@ def arcgis(c, url, where, cat, date_hint=None):
     lon_f = low.get("longitude") or low.get("lon") or low.get("long")
     step = min(int(meta.get("maxRecordCount") or 1000), 2000)
     print(f"   columns: id={oid} date={date_f} category={cat_f} status={st_f}")
-    off = 0
+    keep = [x for x in dict.fromkeys([oid, date_f, cat_f, st_f, lat_f, lon_f]) if x]
+    # Some servers reject certain query options with a 400 error.
+    # Try three ways, remember the first one that works, show every error.
+    modes = [("normal", True, "*"), ("no-order", False, "*"),
+             ("few-fields", False, ",".join(keep))]
+    mode, errors, off = None, [], 0
     while True:
-        d = get(url + "/query", {
-            "where": where, "outFields": "*", "returnGeometry": "true",
-            "outSR": 4326, "orderByFields": oid, "resultOffset": off,
-            "resultRecordCount": step, "f": "json"})
-        feats = d.get("features", [])
+        feats, d, first = None, None, mode is None
+        for m in ([mode] if mode else modes):
+            p = {"where": where, "outFields": m[2], "returnGeometry": "true",
+                 "outSR": 4326, "resultOffset": off,
+                 "resultRecordCount": step, "f": "json"}
+            if m[1]:
+                p["orderByFields"] = oid
+            try:
+                d = get(url + "/query", p)
+                feats, mode = d.get("features", []), m
+                if first and m is not modes[0]:
+                    print(f"   NOTE: query mode '{m[0]}' worked")
+                break
+            except Exception as e:
+                errors.append(f"[{m[0]}] {e}")
+                print(f"   query mode '{m[0]}' failed: {e}")
+        if feats is None:
+            raise Exception(" | ".join(errors)[:600])
         if not feats:
             break
         for f in feats:
