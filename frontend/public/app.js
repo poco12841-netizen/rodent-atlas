@@ -64,6 +64,12 @@ function installSelectionStyle() {
         opacity: 0;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .rat-selected-marker::before,
+      .rat-selected-marker::after {
+        animation: none;
+      }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -113,6 +119,7 @@ function bindEvents() {
           cluster.properties.cluster_id,
           (err, zoom) => {
             if (err) return;
+
             map.easeTo({
               center: cluster.geometry.coordinates,
               zoom
@@ -137,9 +144,11 @@ function bindEvents() {
     }
 
     const coordinates = f.geometry.coordinates;
+
     selectMapPoint(coordinates);
 
     const t = c.t[k];
+
     const rows = [
       ["City", prettyName(c.id)],
       ["Category", TYPES.list[c.typ[k]]],
@@ -157,12 +166,13 @@ function bindEvents() {
 
       const line = document.createElement("div");
       const lab = document.createElement("span");
-      lab.textContent = label + ": ";
 
+      lab.textContent = label + ": ";
       line.appendChild(lab);
       line.appendChild(
         document.createTextNode(String(value))
       );
+
       rec.appendChild(line);
     });
 
@@ -429,8 +439,8 @@ function drawChart(months) {
   months.forEach((v, k) => {
     const h = (v / maxv) * (H - 20);
     const x = (k - min) * bw;
-    const gradient = g.createLinearGradient(0, H - h, 0, H);
 
+    const gradient = g.createLinearGradient(0, H - h, 0, H);
     gradient.addColorStop(0, "#c8ff00");
     gradient.addColorStop(1, "#00d9ff");
 
