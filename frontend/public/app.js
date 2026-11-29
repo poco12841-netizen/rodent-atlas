@@ -1,87 +1,102 @@
 
 function bindEvents() {
-  map.on("click", "clusters", async (e) => {
-    const feature = e.features && e.features[0];
-    if (!feature) return;
+  map.on("click", async (e) => {
+    const x = e.point.x;
+    const y = e.point.y;
 
-    const zoom = await map.getSource("pts")
-      .getClusterExpansionZoom(feature.properties.cluster_id);
-
-    map.easeTo({
-      center: feature.geometry.coordinates,
-      zoom
-    });
-  });
-
-  // Global map click: more reliable for touch screens.
-  map.on("click", (e) => {
-    const features = map.queryRenderedFeatures(e.point, {
-      layers: ["point"]
-    });
+    const features = map.queryRenderedFeatures(
+      [[x - 12, y - 12], [x + 12, y + 12]],
+      { layers: ["clusters", "point"] }
+    );
 
     if (!features.length) return;
 
-    const feature = features[0];
-    const cityIndex = Number(feature.properties.ci);
-    const recordIndex = Number(feature.properties.k);
-    const city = cities[cityIndex];
+    const cluster = features.find(
+      f => f.layer.id === "clusters"
+    );
 
-    if (!city || !Number.isInteger(recordIndex)) return;
-    if (recordIndex < 0 || recordIndex >= city.n) return;
+    if (cluster) {
+      const zoom = await map.getSource("pts")
+        .getClusterExpansionZoom(
+          cluster.properties.cluster_id
+        );
 
-    const coordinates = feature.geometry.coordinates;
+      map.easeTo({
+        center: cluster.geometry.coordinates,
+        zoom
+      });
+      return;
+    }
 
-    selectMapPoint(coordinates);
+    const f = features.find(
+      item => item.layer.id === "point"
+    );
 
-    const time = city.t[recordIndex];
+    if (!f) return;
 
+    const cityIndex = Number(f.properties.ci);
+    const recordIndex = Number(f.properties.k);
+    const c = cities[cityIndex];
+    const k = recordIndex;
+
+    if (!c || !Number.isInteger(k) || k < 0 || k >= c.n) {
+      return;
+    }
+
+    selectMapPoint(f.geometry.coordinates);
+
+    const t = c.t[k];
     const rows = [
-      ["City", prettyName(city.id)],
-      ["Category", TYPES.list[city.typ[recordIndex]]],
-      ["Detail", DESCS.list[city.desc[recordIndex]]],
-      ["Status", STATUSES.list[city.st[recordIndex]]],
-      [
-        "Date",
-        time
-          ? new Date(time * 1000).toISOString().slice(0, 10)
-          : "n/a"
-      ],
-      ["Record", city.ids[recordIndex]]
+      ["City", prettyName(c.id)],
+      ["Category", TYPES.list[c.typ[k]]],
+      ["Detail", DESCS.list[c.desc[k]]],
+      ["Status", STATUSES.list[c.st[k]]],
+      ["Date", t ? new Date(t * 1000).toISOString().slice(0, 10) : "n/a"],
+      ["Record", c.ids[k]]
     ];
 
-    const content = document.createElement("div");
-    content.className = "rec";
+    const rec = document.createElement("div");
+    rec.className = "rec";
 
     rows.forEach(([label, value]) => {
-      if (!value) return;
+      if (value == null || value === "") return;
 
       const line = document.createElement("div");
-      const title = document.createElement("span");
+      const lab = document.createElement("span");
 
-      title.textContent = label + ": ";
-      line.appendChild(title);
-      line.appendChild(document.createTextNode(String(value)));
-      content.appendChild(line);
+      lab.textContent = label + ": ";
+      line.appendChild(lab);
+      line.appendChild(
+        document.createTextNode(String(value))
+      );
+      rec.appendChild(line);
     });
 
     new maplibregl.Popup({
       closeButton: true,
       closeOnClick: true,
       maxWidth: "260px",
-      offset: 12
+      offset: 14
     })
-      .setLngLat(coordinates)
-      .setDOMContent(content)
+      .setLngLat(f.geometry.coordinates)
+      .setDOMContent(rec)
       .addTo(map);
   });
 
-  ["clusters", "point"].forEach((layer) => {
-    map.on("mouseenter", layer, () => {
-      map.getCanvas().style.cursor = "pointer";
-    });
+  map.on("mousemove", (e) => {
+    const x = e.point.x;
+    const y = e.point.y;
 
-    map.on("mouseleave", layer, () => {
-      map.getCanvas().style.cursor = "";
-    });
+    const features = map.queryRenderedFeatures(
+      [[x - 8, y - 8], [x + 8, y + 8]],
+      { layers: ["clusters", "point"] }
+    );
+
+    map.getCanvas().style.cursor =
+      features.length ? "pointer" : "";
+  });
+
+  map.on("mouseleave", () => {
+    map.getCanvas().style.cursor = "";
   });
 }
