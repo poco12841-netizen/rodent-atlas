@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-28T23:14:37+00:00",
+  "run_at": "2026-11-29T00:08:35+00:00",
   "version": "fetch-v1",
   "cities": [
     {
@@ -17,13 +17,13 @@
     },
     {
       "city": "chicago",
-      "fetched": 392770,
+      "fetched": 392777,
       "no_coords": 405,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 392365,
+      "kept": 392372,
       "first_date": "2019-02-25T16:07:15",
-      "last_date": "2026-11-28T16:01:18",
+      "last_date": "2026-11-28T17:11:33",
       "sources": [
         "data.cityofchicago.org/v6vf-nfxy"
       ]
@@ -138,13 +138,13 @@
     },
     {
       "city": "washington-dc",
-      "fetched": 71244,
+      "fetched": 71246,
       "no_coords": 0,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 71244,
+      "kept": 71246,
       "first_date": "2023-01-01T06:45:04",
-      "last_date": "2026-11-28T22:53:53",
+      "last_date": "2026-11-29T00:04:37",
       "sources": [
         "maps2.dcgis.dc.gov ServiceRequests layer 15",
         "maps2.dcgis.dc.gov ServiceRequests layer 16",
