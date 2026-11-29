@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-29T00:08:35+00:00",
+  "run_at": "2026-11-29T00:53:24+00:00",
   "version": "fetch-v1",
   "cities": [
     {
@@ -17,13 +17,13 @@
     },
     {
       "city": "chicago",
-      "fetched": 392777,
+      "fetched": 392779,
       "no_coords": 405,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 392372,
+      "kept": 392374,
       "first_date": "2019-02-25T16:07:15",
-      "last_date": "2026-11-28T17:11:33",
+      "last_date": "2026-11-28T18:14:05",
       "sources": [
         "data.cityofchicago.org/v6vf-nfxy"
       ]
@@ -125,26 +125,17 @@
     },
     {
       "city": "detroit",
-      "fetched": 27180,
-      "no_coords": 0,
-      "bad_coords": 0,
-      "duplicates": 0,
-      "kept": 27180,
-      "first_date": "2017-06-14T19:17:31",
-      "last_date": "2026-11-27T14:14:17",
-      "sources": [
-        "services2.arcgis.com improve_detroit layer 0"
-      ]
+      "error": "{'code': 400, 'message': 'Cannot perform query. Invalid query parameters.', 'details': ['Unable to perform query. Please check your parameters.']}"
     },
     {
       "city": "washington-dc",
-      "fetched": 71246,
+      "fetched": 71247,
       "no_coords": 0,
       "bad_coords": 0,
       "duplicates": 0,
-      "kept": 71246,
+      "kept": 71247,
       "first_date": "2023-01-01T06:45:04",
-      "last_date": "2026-11-29T00:04:37",
+      "last_date": "2026-11-29T00:32:51",
       "sources": [
         "maps2.dcgis.dc.gov ServiceRequests layer 15",
         "maps2.dcgis.dc.gov ServiceRequests layer 16",
