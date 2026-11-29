@@ -27,11 +27,15 @@ header {
   overflow: visible;
 }
 
+/* The opening stays fixed while the rat moves behind it. */
+.rat-opening-mask {
+  clip-path: url(#rat-opening);
+}
+
 .rat-head {
   transform-box: view-box;
   transform-origin: 50% 54px;
-  clip-path: url(#rat-opening);
-  animation: rat-emerge 3.8s ease-in-out infinite;
+  animation: rat-emerge 4.8s ease-in-out infinite;
 }
 
 .rat-ear-left,
@@ -52,10 +56,10 @@ header {
   0%, 12%, 100% {
     transform: translateY(43px);
   }
-  42%, 62% {
+  38%, 58% {
     transform: translateY(0);
   }
-  88% {
+  82% {
     transform: translateY(43px);
   }
 }
@@ -153,60 +157,63 @@ header {
 
     <ellipse cx="50" cy="53" rx="30" ry="5" fill="#05090c"/>
 
-    <g class="rat-head">
-      <g class="rat-ear-left">
-        <ellipse cx="27" cy="22" rx="12" ry="14"
-          fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
-        <ellipse cx="27" cy="22" rx="8" ry="10" fill="url(#ear)"/>
+    <g class="rat-opening-mask">
+      <g class="rat-head">
+        <g class="rat-ear-left">
+          <ellipse cx="27" cy="22" rx="12" ry="14"
+            fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
+          <ellipse cx="27" cy="22" rx="8" ry="10" fill="url(#ear)"/>
+        </g>
+
+        <g class="rat-ear-right">
+          <ellipse cx="73" cy="22" rx="12" ry="14"
+            fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
+          <ellipse cx="73" cy="22" rx="8" ry="10" fill="url(#ear)"/>
+        </g>
+
+        <path d="M25 29
+          Q25 13 50 12
+          Q75 13 75 29
+          Q77 45 64 53
+          Q50 62 36 53
+          Q23 45 25 29Z"
+          fill="url(#fur)" stroke="#343333" stroke-width="1.5"/>
+
+        <path d="M36 19 Q50 13 64 19"
+          fill="none" stroke="#d4c8bd" stroke-width="1" opacity=".35"/>
+
+        <g class="rat-eye">
+          <ellipse cx="39" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
+          <ellipse cx="61" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
+          <circle cx="40" cy="30.5" r="1.4" fill="#e8f4ef"/>
+          <circle cx="62" cy="30.5" r="1.4" fill="#e8f4ef"/>
+          <circle cx="39" cy="33" r="1" fill="#ff4265"/>
+          <circle cx="61" cy="33" r="1" fill="#ff4265"/>
+        </g>
+
+        <ellipse cx="50" cy="43" rx="17" ry="11" fill="url(#muzzle)"/>
+        <ellipse cx="50" cy="39" rx="4" ry="3" fill="#292426"/>
+
+        <path d="M50 42 L50 47 M50 47 Q45 51 41 47 M50 47 Q55 51 59 47"
+          fill="none" stroke="#3d3031" stroke-width="1.1"
+          stroke-linecap="round"/>
+
+        <g class="rat-whiskers" fill="none" stroke="#d7d0c8"
+          stroke-width=".7" stroke-linecap="round" opacity=".85">
+          <path d="M37 43 Q22 37 10 39"/>
+          <path d="M37 46 Q22 46 12 50"/>
+          <path d="M38 48 Q25 54 16 58"/>
+          <path d="M63 43 Q78 37 90 39"/>
+          <path d="M63 46 Q78 46 88 50"/>
+          <path d="M62 48 Q75 54 84 58"/>
+        </g>
+
+        <path d="M32 38 Q34 43 38 45 M68 38 Q66 43 62 45"
+          fill="none" stroke="#d1c5ba" stroke-width=".8" opacity=".35"/>
       </g>
-
-      <g class="rat-ear-right">
-        <ellipse cx="73" cy="22" rx="12" ry="14"
-          fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
-        <ellipse cx="73" cy="22" rx="8" ry="10" fill="url(#ear)"/>
-      </g>
-
-      <path d="M25 29
-        Q25 13 50 12
-        Q75 13 75 29
-        Q77 45 64 53
-        Q50 62 36 53
-        Q23 45 25 29Z"
-        fill="url(#fur)" stroke="#343333" stroke-width="1.5"/>
-
-      <path d="M36 19 Q50 13 64 19"
-        fill="none" stroke="#d4c8bd" stroke-width="1" opacity=".35"/>
-
-      <g class="rat-eye">
-        <ellipse cx="39" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
-        <ellipse cx="61" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
-        <circle cx="40" cy="30.5" r="1.4" fill="#e8f4ef"/>
-        <circle cx="62" cy="30.5" r="1.4" fill="#e8f4ef"/>
-        <circle cx="39" cy="33" r="1" fill="#ff4265"/>
-        <circle cx="61" cy="33" r="1" fill="#ff4265"/>
-      </g>
-
-      <ellipse cx="50" cy="43" rx="17" ry="11" fill="url(#muzzle)"/>
-      <ellipse cx="50" cy="39" rx="4" ry="3" fill="#292426"/>
-
-      <path d="M50 42 L50 47 M50 47 Q45 51 41 47 M50 47 Q55 51 59 47"
-        fill="none" stroke="#3d3031" stroke-width="1.1"
-        stroke-linecap="round"/>
-
-      <g class="rat-whiskers" fill="none" stroke="#d7d0c8"
-        stroke-width=".7" stroke-linecap="round" opacity=".85">
-        <path d="M37 43 Q22 37 10 39"/>
-        <path d="M37 46 Q22 46 12 50"/>
-        <path d="M38 48 Q25 54 16 58"/>
-        <path d="M63 43 Q78 37 90 39"/>
-        <path d="M63 46 Q78 46 88 50"/>
-        <path d="M62 48 Q75 54 84 58"/>
-      </g>
-
-      <path d="M32 38 Q34 43 38 45 M68 38 Q66 43 62 45"
-        fill="none" stroke="#d1c5ba" stroke-width=".8" opacity=".35"/>
     </g>
 
+    <!-- Manhole rim stays in front of the rat. -->
     <path d="M13 54 A37 8 0 0 0 87 54"
       fill="none" stroke="#9ba7ae" stroke-width="2.5"/>
   </svg>
