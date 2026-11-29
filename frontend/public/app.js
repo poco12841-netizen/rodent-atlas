@@ -313,9 +313,9 @@ function makeMap() {
         type: "raster",
         source: "base",
         paint: {
-          "raster-brightness-max": 0.45,
-          "raster-saturation": -0.7,
-          "raster-contrast": 0.1
+"raster-brightness-max": 0.9,
+"raster-saturation": 0.15,
+"raster-contrast": 0.05
         }
       }]
     }
