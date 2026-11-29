@@ -1,4 +1,23 @@
+import re
 from common import *
+
+DATE_FMTS = ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S", "%m/%d/%Y %H:%M:%S",
+             "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %H:%M", "%m/%d/%Y", "%Y-%m-%d")
+
+def to_iso(v):
+    # Turns an ArcGIS date value (milliseconds or text) into an ISO date.
+    # Returns "" when the value is empty or unreadable. Nothing is invented.
+    if isinstance(v, (int, float)) and v > 0:
+        return datetime.fromtimestamp(v / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    if isinstance(v, str) and v.strip():
+        t = v.strip()
+        for cand in (t, t[:19]):
+            for fmt in DATE_FMTS:
+                try:
+                    return datetime.strptime(cand, fmt).strftime("%Y-%m-%dT%H:%M:%S")
+                except ValueError:
+                    pass
+    return ""
 
 def arcgis(c, url, where, cat, date_hint=None):
     meta = get(url, {"f": "json"})
@@ -19,7 +38,16 @@ def arcgis(c, url, where, cat, date_hint=None):
     lon_f = low.get("longitude") or low.get("lon") or low.get("long")
     step = min(int(meta.get("maxRecordCount") or 1000), 2000)
     print(f"   columns: id={oid} date={date_f} category={cat_f} status={st_f}")
-    keep = [x for x in dict.fromkeys([oid, date_f, cat_f, st_f, lat_f, lon_f]) if x]
+    # Other "created/opened" style columns, used only when the main date is empty.
+    good, bad = r"creat|open|submit|receiv|request|initi|report|add", r"clos|updat|resolv|modif|edit|due|complet"
+    spare = [n for n, t in flds.items() if n != date_f
+             and t in ("esriFieldTypeDate", "esriFieldTypeString")
+             and re.search(good, n, re.I) and not re.search(bad, n, re.I)
+             and (t == "esriFieldTypeDate" or re.search(r"date|time|dt", n, re.I))]
+    date_fields = ([date_f] if date_f else []) + spare
+    print(f"   date columns tried: {date_fields}")
+    no_date = total = 0
+    keep = [x for x in dict.fromkeys([oid, cat_f, st_f, lat_f, lon_f] + date_fields) if x]
     # Some servers reject certain query options with a 400 error.
     # Try three ways, remember the first one that works, show every error.
     modes = [("normal", True, "*"), ("no-order", False, "*"),
@@ -51,15 +79,21 @@ def arcgis(c, url, where, cat, date_hint=None):
             lon, lat = g.get("x"), g.get("y")
             if lat is None and lat_f and lon_f:
                 lat, lon = a.get(lat_f), a.get(lon_f)
-            ts = a.get(date_f) if date_f else None
             created = ""
-            if isinstance(ts, (int, float)):
-                created = datetime.fromtimestamp(ts / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+            for dn in date_fields:
+                created = to_iso(a.get(dn))
+                if created:
+                    break
+            total += 1
+            if not created:
+                no_date += 1
             c.add(a.get(oid), a.get(cat_f), "", created,
                   a.get(st_f) if st_f else "", lat, lon)
         off += len(feats)
         if len(feats) < step and not d.get("exceededTransferLimit"):
             break
+    if no_date:
+        print(f"   NOTE: {no_date} of {total} rows have no readable date")
     return c
 
 def detroit():
