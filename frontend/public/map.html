@@ -1,99 +1,257 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RODENT ATLAS · National Map</title>
-<meta name="description" content="Interactive map of official rodent-related 311 reports from US cities.">
+<title>RODENT ATLAS · Urban Intelligence</title>
+<meta name="description" content="Interactive urban rodent intelligence map built from official 311 reports.">
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="map.css">
+
 <style>
+  header {
+    position: fixed;
+  }
+
   .manhole {
     position: absolute;
     left: 50%;
     top: 2px;
-    width: 72px;
-    height: 43px;
-    margin-left: -36px;
-    z-index: 5;
+    width: 76px;
+    height: 50px;
+    transform: translateX(-50%);
+    z-index: 6;
     pointer-events: none;
     overflow: visible;
   }
-  .ratpop {
-    animation: rat-peek 5s ease-in-out infinite;
+
+  .rat-head {
+    transform-origin: 50% 45%;
+    animation: rat-breathe 4s ease-in-out infinite;
   }
-  @keyframes rat-peek {
-    0%, 14%   { transform: translateY(36px); }
-    28%       { transform: translateY(0); }
-    36%       { transform: translateY(1px) rotate(-2deg); }
-    44%       { transform: translateY(0) rotate(2deg); }
-    54%       { transform: translateY(0); }
-    68%, 100% { transform: translateY(36px); }
+
+  .rat-ear-left,
+  .rat-ear-right {
+    transform-origin: center;
+    animation: ear-twitch 6s ease-in-out infinite;
   }
+
+  .rat-eye {
+    animation: eye-glow 4s ease-in-out infinite;
+  }
+
+  .rat-whiskers {
+    animation: whisker-move 3s ease-in-out infinite;
+  }
+
+  @keyframes rat-breathe {
+    0%, 100% { transform: translateY(1px) scale(1); }
+    50% { transform: translateY(-1px) scale(1.015); }
+  }
+
+  @keyframes ear-twitch {
+    0%, 85%, 100% { transform: rotate(0); }
+    90% { transform: rotate(4deg); }
+    95% { transform: rotate(-2deg); }
+  }
+
+  @keyframes eye-glow {
+    0%, 100% { opacity: .85; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes whisker-move {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(1px); }
+  }
+
+  @media (max-width: 430px) {
+    .manhole {
+      width: 54px;
+      opacity: .9;
+    }
+
+    .brand {
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+
+    #toggle {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .ratpop { animation: none; }
+    .rat-head,
+    .rat-ear-left,
+    .rat-ear-right,
+    .rat-eye,
+    .rat-whiskers {
+      animation: none;
+    }
   }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="brand"><b>RODENT</b> ATLAS <span>Don't just map the rats. Decode the city.</span></div>
-  <svg class="manhole" viewBox="0 0 100 60" aria-hidden="true">
+  <div class="brand">
+    <b>RODENT</b> ATLAS
+    <span>Don't just map the rats. Decode the city.</span>
+  </div>
+
+  <svg class="manhole" viewBox="0 0 100 65" aria-hidden="true">
     <defs>
-      <clipPath id="aboveHole"><rect x="0" y="0" width="100" height="46"/></clipPath>
-      <linearGradient id="ratFur" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#9d9187"/>
-        <stop offset="1" stop-color="#4f4640"/>
+      <radialGradient id="fur" cx="50%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#b5aaa0"/>
+        <stop offset="65%" stop-color="#776c63"/>
+        <stop offset="100%" stop-color="#393b3c"/>
+      </radialGradient>
+
+      <radialGradient id="muzzle" cx="50%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#d0b4a9"/>
+        <stop offset="100%" stop-color="#806c68"/>
+      </radialGradient>
+
+      <radialGradient id="ear" cx="50%" cy="40%" r="70%">
+        <stop offset="0%" stop-color="#e7aaa5"/>
+        <stop offset="100%" stop-color="#8d6465"/>
+      </radialGradient>
+
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#a4afb6"/>
+        <stop offset="100%" stop-color="#36434b"/>
       </linearGradient>
+
+      <filter id="shadow">
+        <feGaussianBlur stdDeviation="2"/>
+      </filter>
     </defs>
-    <ellipse cx="50" cy="46" rx="36" ry="9" fill="#050505" stroke="#7b7f87" stroke-width="3"/>
-    <g clip-path="url(#aboveHole)">
-      <g class="ratpop">
-        <ellipse cx="44" cy="46" rx="17" ry="15" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
-        <ellipse cx="56" cy="31" rx="13" ry="10" fill="url(#ratFur)" stroke="#3a332e" stroke-width="1"/>
-        <path d="M65 26 L78 33 L66 38 Z" fill="#8a7e74" stroke="#3a332e" stroke-width="1" stroke-linejoin="round"/>
-        <circle cx="77.5" cy="33" r="2.6" fill="#e58f94"/>
-        <circle cx="49" cy="22" r="6.5" fill="#6d625a" stroke="#3a332e" stroke-width="1"/>
-        <circle cx="49" cy="22" r="4" fill="#d9a7a3"/>
-        <circle cx="59" cy="21" r="5.5" fill="#6d625a" stroke="#3a332e" stroke-width="1"/>
-        <circle cx="59" cy="21" r="3.2" fill="#d9a7a3"/>
-        <circle cx="63" cy="29" r="2.1" fill="#0b0b0b"/>
-        <circle cx="63.7" cy="28.3" r="0.7" fill="#fff"/>
-        <g stroke="#ece6e0" stroke-width="0.8" stroke-linecap="round">
-          <line x1="72" y1="34" x2="86" y2="29"/>
-          <line x1="72" y1="35" x2="87" y2="35"/>
-          <line x1="71" y1="37" x2="85" y2="42"/>
-        </g>
-        <ellipse cx="62" cy="44" rx="4" ry="2.3" fill="#d9a7a3"/>
-        <ellipse cx="70" cy="44" rx="4" ry="2.3" fill="#d9a7a3"/>
+
+    <!-- Manhole shadow and metal rim -->
+    <ellipse cx="50" cy="57" rx="38" ry="6" fill="#000" opacity=".6" filter="url(#shadow)"/>
+    <ellipse cx="50" cy="54" rx="37" ry="8" fill="#080d11" stroke="url(#metal)" stroke-width="3"/>
+    <ellipse cx="50" cy="53" rx="30" ry="5" fill="#05090c"/>
+
+    <!-- Rat -->
+    <g class="rat-head">
+      <!-- Ears -->
+      <g class="rat-ear-left">
+        <ellipse cx="27" cy="22" rx="12" ry="14" fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
+        <ellipse cx="27" cy="22" rx="8" ry="10" fill="url(#ear)"/>
       </g>
+
+      <g class="rat-ear-right">
+        <ellipse cx="73" cy="22" rx="12" ry="14" fill="#4a4543" stroke="#282d30" stroke-width="1.5"/>
+        <ellipse cx="73" cy="22" rx="8" ry="10" fill="url(#ear)"/>
+      </g>
+
+      <!-- Head -->
+      <path d="M25 29
+        Q25 13 50 12
+        Q75 13 75 29
+        Q77 45 64 53
+        Q50 62 36 53
+        Q23 45 25 29Z"
+        fill="url(#fur)" stroke="#343333" stroke-width="1.5"/>
+
+      <!-- Forehead details -->
+      <path d="M36 19 Q50 13 64 19" fill="none" stroke="#d4c8bd" stroke-width="1" opacity=".35"/>
+
+      <!-- Eyes -->
+      <g class="rat-eye">
+        <ellipse cx="39" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
+        <ellipse cx="61" cy="32" rx="4.3" ry="5.2" fill="#17191a"/>
+        <circle cx="40" cy="30.5" r="1.4" fill="#e8f4ef"/>
+        <circle cx="62" cy="30.5" r="1.4" fill="#e8f4ef"/>
+        <circle cx="39" cy="33" r="1" fill="#ff4265"/>
+        <circle cx="61" cy="33" r="1" fill="#ff4265"/>
+      </g>
+
+      <!-- Muzzle -->
+      <ellipse cx="50" cy="43" rx="17" ry="11" fill="url(#muzzle)"/>
+      <ellipse cx="50" cy="39" rx="4" ry="3" fill="#292426"/>
+      <path d="M50 42 L50 47 M50 47 Q45 51 41 47 M50 47 Q55 51 59 47"
+        fill="none" stroke="#3d3031" stroke-width="1.1" stroke-linecap="round"/>
+
+      <!-- Whiskers -->
+      <g class="rat-whiskers" fill="none" stroke="#d7d0c8" stroke-width=".7" stroke-linecap="round" opacity=".85">
+        <path d="M37 43 Q22 37 10 39"/>
+        <path d="M37 46 Q22 46 12 50"/>
+        <path d="M38 48 Q25 54 16 58"/>
+        <path d="M63 43 Q78 37 90 39"/>
+        <path d="M63 46 Q78 46 88 50"/>
+        <path d="M62 48 Q75 54 84 58"/>
+      </g>
+
+      <!-- Fur highlights -->
+      <path d="M32 38 Q34 43 38 45 M68 38 Q66 43 62 45"
+        fill="none" stroke="#d1c5ba" stroke-width=".8" opacity=".35"/>
     </g>
-    <path d="M14 46 A36 9 0 0 0 86 46" fill="none" stroke="#7b7f87" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Front metal rim -->
+    <path d="M13 54 A37 8 0 0 0 87 54"
+      fill="none" stroke="#9ba7ae" stroke-width="2.5"/>
   </svg>
+
   <button id="toggle" type="button">Filters</button>
 </header>
+
 <div id="map"></div>
+
 <section id="panel">
   <div id="status" class="note">Loading data...</div>
+
   <h3>Cities</h3>
   <div id="cities" class="chips"></div>
+
   <h3>Date range</h3>
-  <div class="row"><input type="date" id="from"><input type="date" id="to"></div>
+  <div class="row">
+    <input type="date" id="from">
+    <input type="date" id="to">
+  </div>
+
   <h3>Complaint category (city's original label)</h3>
-  <select id="type"><option value="-1">All categories</option></select>
+  <select id="type">
+    <option value="-1">All categories</option>
+  </select>
+
   <div id="shown" class="big">-</div>
+
   <canvas id="chart" width="360" height="90"></canvas>
-  <button id="csv" type="button" disabled>Download filtered CSV</button>
+
+  <button id="csv" type="button" disabled>
+    Download filtered CSV
+  </button>
+
   <h3>Data coverage</h3>
-  <div class="scroll"><table id="coverage"></table></div>
-  <div class="warn">311 complaints are NOT a count of rats. They reflect who reports, how easy reporting is, and how each city classifies requests. Cities record different kinds of events, so do not compare totals across cities as rat populations.</div>
+  <div class="scroll">
+    <table id="coverage"></table>
+  </div>
+
+  <div class="warn">
+    311 complaints are NOT a count of rats. They reflect who reports,
+    how easy reporting is, and how each city classifies requests.
+    Cities record different kinds of events, so do not compare totals
+    across cities as rat populations.
+  </div>
+
   <p class="links">
-    <a href="https://github.com/poco12841-netizen/rodent-atlas/blob/main/docs/DATA_SOURCES.md" target="_blank" rel="noopener">Sources and methods</a> ·
-    <a href="https://github.com/poco12841-netizen/rodent-atlas" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/poco12841-netizen/rodent-atlas/blob/main/docs/DATA_SOURCES.md"
+       target="_blank" rel="noopener">Sources and methods</a>
+    ·
+    <a href="https://github.com/poco12841-netizen/rodent-atlas"
+       target="_blank" rel="noopener">GitHub</a>
   </p>
 </section>
+
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="loader.js"></script>
 <script src="app.js"></script>
+
 </body>
 </html>
